@@ -56,7 +56,9 @@ Escribe el número de la opción deseada.`;
 
 async function responder(mensaje) { 
     const partes = String(mensaje).split('|').map(p => p.trim());
-
+  if (partes[0].toUpperCase() === 'CONFIRMAR') {
+    return '🔒 Confirmación de pagos reservada al administrador.';
+  }
   if (partes[0].toUpperCase() === 'COMPRAR') {
     if (partes.length !== 4 || partes.slice(1).some(p => !p)) {
       return '⚠️ Formato incorrecto. Escribe: COMPRAR | Nombre | Teléfono | Plataforma';
