@@ -162,7 +162,77 @@ folio
 app.get('/', (req, res) => {
   res.send('Bot Less Nova Streaming activo');
 });
+app.post('/confirmar', async (req, res) => {
+  const token = req.get('x-admin-token');
 
+  if (!process.env.ADMIN_TOKEN ||
+      token !== process.env.ADMIN_TOKEN) {
+    return res.status(403).json({
+      respuesta: '🔒 Acceso no autorizado.'
+    });
+  }
+
+  const folio = String(req.body?.folio || '').trim();
+
+  if (!folio) {
+    return res.status(400).json({
+      respuesta: '⚠️ Debes ingresar el folio.'
+    });
+  }
+
+  try {
+    const auth = new google.auth.GoogleAuth({
+      credentials: JSON.parse(process.env.GOOGLE_CREDENTIALS),
+      scopes: ['https://www.googleapis.com/auth/spreadsheets']
+    });
+
+    const sheets = google.sheets({
+      version: 'v4',
+      auth
+    });
+
+    const datos = await sheets.spreadsheets.values.get({
+      spreadsheetId: process.env.SPREADSHEET_ID,
+      range: 'PEDIDOS!A2:H'
+    });
+
+    const filas = datos.data.values || [];
+    const indice = filas.findIndex(f => f[7] === folio);
+
+    if (indice === -1) {
+      return res.status(404).json({
+        respuesta: '⚠️ Folio no encontrado.'
+      });
+    }
+
+    if (filas[indice][5] !== 'PENDIENTE') {
+      return res.status(409).json({
+        respuesta: '⚠️ El pedido no está pendiente.'
+      });
+    }
+
+    await sheets.spreadsheets.values.update({
+      spreadsheetId: process.env.SPREADSHEET_ID,
+      range: `PEDIDOS!F${indice + 2}`,
+      valueInputOption: 'RAW',
+      requestBody: {
+        values: [['PAGADO']]
+      }
+    });
+
+    return res.json({
+      respuesta: '✅ Pago confirmado correctamente.',
+      folio,
+      estado: 'PAGADO'
+    });
+
+  } catch (error) {
+    console.error('Error al confirmar:', error.code);
+    return res.status(500).json({
+      respuesta: '⚠️ No se pudo confirmar el pago.'
+    });
+  }
+});
 app.post('/mensaje', async (req, res) => {
   try {
     const respuesta = await responder(req.body?.mensaje || '');
