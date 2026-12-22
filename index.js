@@ -1,8 +1,28 @@
 require('dotenv').config();
 const express = require('express');
-const app = express();
+const { google } = require('googleapis');
 
+const app = express();
 app.use(express.json());
+
+async function inventario() {
+  const auth = new google.auth.GoogleAuth({
+    credentials: JSON.parse(process.env.GOOGLE_CREDENTIALS),
+    scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly']
+  });
+
+  const sheets = google.sheets({
+    version: 'v4',
+    auth
+  });
+
+  const resultado = await sheets.spreadsheets.values.get({
+    spreadsheetId: process.env.SPREADSHEET_ID,
+    range: "'Hoja 1'!A2:D"
+  });
+
+  return (resultado.data.values || []).filter(fila => fila[0]);
+}
 
 const menu = `✨ BIENVENIDO A LESS NOVA STREAMING ✨
 
@@ -15,20 +35,35 @@ const menu = `✨ BIENVENIDO A LESS NOVA STREAMING ✨
 
 Escribe el número de la opción deseada.`;
 
-function responder(mensaje) {
+async function responder(mensaje) {
   switch (String(mensaje).trim().toLowerCase()) {
-    case '1':
-      return '📺 Netflix, Disney+, Max, Prime Video y más. Consulta disponibilidad.';
-    case '2':
-      return '💰 Consulta nuestra lista de precios con un administrador.';
+    case '1': {
+      const datos = await inventario();
+      return '📺 CATÁLOGO DISPONIBLE\n\n' +
+        datos.map(f => `${f[0]} | Stock: ${f[2] || 0}`).join('\n');
+    }
+
+    case '2': {
+      const datos = await inventario();
+      return '💰 LISTA DE PRECIOS\n✨ LESS NOVA STREAMING ✨\n\n' +
+        datos.map(f => `📺 ${f[0]}\n💵 Precio: $${f[1]} MXN\n📦 Stock: ${f[2] || 0}\n🛡️ Garantía: ${f[3] || 'Consultar'}`).join('\n\n');
+    }
+
     case '3':
-      return '🛒 Escribe la plataforma que deseas comprar.';
+      return '🛒 Indica la plataforma que deseas comprar al administrador.';
+
     case '4':
       return '💳 Solicita los datos de pago al administrador.';
-    case '5':
-      return '🛡️ La garantía depende del servicio contratado.';
+
+    case '5': {
+      const datos = await inventario();
+      return '🛡️ GARANTÍAS\n\n' +
+        datos.map(f => `${f[0]}: ${f[3] || 'Consultar'}`).join('\n');
+    }
+
     case '6':
       return '👩‍💻 Solicita atención de un administrador.';
+
     default:
       return menu;
   }
@@ -38,10 +73,16 @@ app.get('/', (req, res) => {
   res.send('Bot Less Nova Streaming activo');
 });
 
-app.post('/mensaje', (req, res) => {
-  res.json({
-    respuesta: responder(req.body.mensaje || '')
-  });
+app.post('/mensaje', async (req, res) => {
+  try {
+    const respuesta = await responder(req.body?.mensaje || '');
+    res.json({ respuesta });
+  } catch (error) {
+    console.error('Error de inventario:', error.code || error.name);
+    res.status(500).json({
+      respuesta: 'No se pudo consultar el inventario. Intenta más tarde.'
+    });
+  }
 });
 
 const PORT = process.env.PORT || 3000;
