@@ -54,7 +54,34 @@ const menu  = `✨ BIENVENIDO A LESS NOVA STREAMING ✨
 
 Escribe el número de la opción deseada.`;
 
-async function responder(mensaje) {
+async function responder(mensaje) { 
+    const partes = String(mensaje).split('|').map(p => p.trim());
+
+  if (partes[0].toUpperCase() === 'COMPRAR') {
+    if (partes.length !== 4 || partes.slice(1).some(p => !p)) {
+      return '⚠️ Formato incorrecto. Escribe: COMPRAR | Nombre | Teléfono | Plataforma';
+    }
+
+    const nombre = partes[1];
+    const telefono = partes[2];
+    const plataforma = partes[3];
+
+    try {
+      await registrarPedido([
+        new Date().toLocaleString('es-MX', {
+          timeZone: 'America/Mexico_City'
+        }),
+        nombre,
+        telefono,
+        plataforma
+      ]);
+
+      return '✅ Pedido registrado correctamente.\n\nGracias por elegir LESS NOVA STREAMING.\nTu pedido está pendiente de confirmación.';
+    } catch (error) {
+      console.error(error);
+      return '⚠️ No se pudo registrar el pedido. Contacta al administrador.';
+    }
+  }
   switch (String(mensaje).trim().toLowerCase()) {
     case '1': {
       const datos = await inventario();
