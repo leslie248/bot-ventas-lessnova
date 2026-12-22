@@ -24,7 +24,7 @@ async function inventario() {
   return (resultado.data.values || []).filter(fila => fila[0]);
 }
 
-const menuasync function registrarPedido(fila) {
+async function registrarPedido(fila) {
   const auth = new google.auth.GoogleAuth({
     credentials: JSON.parse(process.env.GOOGLE_CREDENTIALS),
     scopes: ['https://www.googleapis.com/auth/spreadsheets']
