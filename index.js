@@ -24,8 +24,27 @@ async function inventario() {
   return (resultado.data.values || []).filter(fila => fila[0]);
 }
 
-const menu = `✨ BIENVENIDO A LESS NOVA STREAMING ✨
+const menuasync function registrarPedido(fila) {
+  const auth = new google.auth.GoogleAuth({
+    credentials: JSON.parse(process.env.GOOGLE_CREDENTIALS),
+    scopes: ['https://www.googleapis.com/auth/spreadsheets']
+  });
 
+  const sheets = google.sheets({
+    version: 'v4',
+    auth
+  });
+
+  await sheets.spreadsheets.values.append({
+    spreadsheetId: process.env.SPREADSHEET_ID,
+    range: 'PEDIDOS!A1',
+    valueInputOption: 'RAW',
+    insertDataOption: 'INSERT_ROWS',
+    requestBody: {
+      values: [fila]
+      
+    }  });}
+const menu  = `✨ BIENVENIDO A LESS NOVA STREAMING ✨
 📺 1. Catálogo de plataformas
 💰 2. Lista de precios
 🛒 3. Realizar una compra
