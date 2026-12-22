@@ -67,13 +67,30 @@ async function responder(mensaje) {
     const plataforma = partes[3];
 
     try {
+      const datos = await inventario();
+const producto = datos.find(f =>
+  String(f[0]).trim().toLowerCase() === plataforma.toLowerCase()
+);
+
+if (!producto) {
+  return '⚠️ Plataforma no disponible en el catálogo.';
+}
+
+const precio = producto[1];
+const estado = 'PENDIENTE';
+const metodoPago = 'POR DEFINIR';
+const folio = 'LN-' + require('crypto').randomUUID();
       await registrarPedido([
         new Date().toLocaleString('es-MX', {
           timeZone: 'America/Mexico_City'
         }),
         nombre,
         telefono,
-        plataforma
+        plataforma,
+        precio,
+estado,
+metodoPago,
+folio
       ]);
 
       return '✅ Pedido registrado correctamente.\n\nGracias por elegir LESS NOVA STREAMING.\nTu pedido está pendiente de confirmación.';
