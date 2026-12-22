@@ -93,7 +93,19 @@ metodoPago,
 folio
       ]);
 
-      return '✅ Pedido registrado correctamente.\n\nGracias por elegir LESS NOVA STREAMING.\nTu pedido está pendiente de confirmación.';
+    return `✨ LESS NOVA STREAMING ✨
+
+✅ Pedido registrado correctamente.
+
+👤 Cliente: ${nombre}
+📺 Plataforma: ${plataforma}
+💰 Total: $${precio} MXN
+🧾 Folio: ${folio}
+⏳ Estado: ${estado}
+
+💳 Escribe 4 para consultar los métodos de pago.
+
+💗 Gracias por tu preferencia.`;
     } catch (error) {
       console.error(error);
       return '⚠️ No se pudo registrar el pedido. Contacta al administrador.';
