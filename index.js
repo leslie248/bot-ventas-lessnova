@@ -129,7 +129,19 @@ folio
     
 
     case '4':
-      return '💳 Solicita los datos de pago al administrador.';
+  return `✨ LESS NOVA STREAMING ✨
+
+💳 MÉTODOS DE PAGO
+
+🏦 Banco: ${process.env.BANCO || 'Por configurar'}
+👤 Titular: ${process.env.TITULAR || 'Por configurar'}
+💳 Cuenta: ${process.env.CUENTA || 'Por configurar'}
+
+📸 Envía tu comprobante de pago junto con el folio de tu pedido al administrador.
+
+⚠️ Tu pedido será confirmado después de verificar el pago.
+
+💗 Gracias por tu preferencia.`;    
 
     case '5': {
       const datos = await inventario();
