@@ -68,8 +68,9 @@ async function responder(mensaje) {
         datos.map(f => `📺 ${f[0]}\n💵 Precio: $${f[1]} MXN\n📦 Stock: ${f[2] || 0}\n🛡️ Garantía: ${f[3] || 'Consultar'}`).join('\n\n');
     }
 
-    case '3':
-      return '🛒 Indica la plataforma que deseas comprar al administrador.';
+   case '3':
+  return '🛒 REALIZAR UNA COMPRA\n\nEnvía tu pedido con el siguiente formato:\n\nCOMPRAR | Nombre | Teléfono | Plataforma\n\nEjemplo:\nCOMPRAR | Ana | 5500000000 | Netflix'; 
+    
 
     case '4':
       return '💳 Solicita los datos de pago al administrador.';
