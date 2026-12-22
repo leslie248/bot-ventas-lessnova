@@ -220,15 +220,23 @@ app.post('/confirmar', async (req, res) => {
       }
     });
 
-    return res.json({
-      respuesta: '✅ Pago confirmado correctamente.',
-      folio,
-      estado: 'PAGADO'
-    });
+  return res.json({
+  respuesta: '✅ Pago confirmado correctamente.',
+  folio,
+  estado: 'PAGADO',
+  notificacion: `✨ LESS NOVA STREAMING ✨
+
+✅ ¡PAGO CONFIRMADO!
+
+🧾 Folio: ${folio}
+🟢 Estado: PAGADO
+
+💖 Gracias por tu compra y por confiar en nosotros.`
+});
 
   } catch (error) {
-    console.error('Error al confirmar:', error.code);
-    return res.status(500).json({
+  console.error('Error al confirmar:', error.code);
+  return res.status(500).json({
       respuesta: '⚠️ No se pudo confirmar el pago.'
     });
   }
